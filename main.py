@@ -61,13 +61,19 @@ elif choice == "Register":
 
 # ---------- DIAGNOSE ----------
 elif choice == "Diagnose":
-    if 'user' not in st.session_state: st.warning("Login first")
+    if 'user' not in st.session_state:
+        st.warning("Login first")
     else:
-        sym = st.text_area("Symptoms (comma-separated)")
+        col1, col2 = st.columns([3, 1])
+        sym = col1.text_area("Symptoms (comma-separated)")
+        severity = col2.slider("Severity boost", 0.5, 2.0, 1.0, 0.1,
+                               help="1.0 = normal, >1 stronger, <1 weaker")
         if st.button("Diagnose"):
-            dx, tx = diagnose(sym)
-            st.write(f"**Diagnosis:** {dx}"); st.write(f"**Treatment:** {tx}")
-
+            dx, tx, conf, action = diagnose(sym, severity)
+            st.write(f"**Diagnosis:** {dx}  ({conf}% confidence)")
+            st.write(f"**Treatment:** {tx}")
+            st.write(f"**Next action:** {action}")
+            
 # ---------- BOOK ----------
 elif choice == "Book Appointment":
     if 'user' not in st.session_state or st.session_state['role'] != 'patient': st.warning("Patients only")
